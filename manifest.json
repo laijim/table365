@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Cloud Admin Table Extractor",
+  "version": "1.0",
+  "description": "Extracts custom div tables from admin.cloud.microsoft into standard HTML tables.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "Extract Table"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
