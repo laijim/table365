@@ -111,21 +111,25 @@ if (typeof window.cloudAdminTableExtractorLoaded === 'undefined') {
     };
 
     const exportToCsv = (headers, rowsData) => {
-        let csvContent = "data:text/csv;charset=utf-8,";
+        let csvData = "data:text/csv;charset=utf-8,";
 
-        csvContent += headers.map(encapsulateCsvValue).join(",") + "\r\n";
+        csvData += headers.map(encapsulateCsvValue).join(",") + "\r\n";
 
         rowsData.forEach(row => {
-            csvContent += row.map(encapsulateCsvValue).join(",") + "\r\n";
+            csvData += row.map(encapsulateCsvValue).join(",") + "\r\n";
         });
 
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", "extracted_table.csv");
+        const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'table.csv');
+        link.style.visibility = 'hidden';
+
         document.body.appendChild(link);
         link.click();
-        link.remove();
+        document.body.removeChild(link);
     };
 
     const encapsulateCsvValue = (val) => {
