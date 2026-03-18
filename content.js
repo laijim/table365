@@ -2,7 +2,7 @@ const extractTable = () => {
     // 1. Find the main list container
     const detailsList = document.querySelector('.ms-DetailsList');
     if (!detailsList) {
-        alert('Could not find the table container (.ms-DetailsList).');
+        alert('This page has no tables.');
         return;
     }
 
@@ -15,10 +15,13 @@ const extractTable = () => {
             // Exclude the checkbox column
             if (!cell.classList.contains('ms-DetailsHeader-cellIsCheck') && !cell.classList.contains('ms-DetailsHeader-cellSizer')) {
                 const titleSpan = cell.querySelector('.ms-DetailsHeader-cellName');
-                if(titleSpan) {
-                     headers.push(titleSpan.innerText.trim());
+                if (titleSpan) {
+                    const result = removeIcons(titleSpan);
+                    headers.push(result);
+                    // headers.push(titleSpan.innerText.trim());
                 } else {
-                     headers.push(cell.innerText.trim());
+                    console.debug("Didn't find TR content");
+                    headers.push(cell.innerText.trim());
                 }
             }
         });
@@ -33,15 +36,18 @@ const extractTable = () => {
         // "each row in the table body is wrapped in a div that has a class name ms-DetailsRow-fields"
         // Let's grab all fields wrappers.
         const rowFieldsWrappers = contentWrapper.querySelectorAll('.ms-DetailsRow-fields');
-        
+
         rowFieldsWrappers.forEach(rowFields => {
             let rowData = [];
             const cells = rowFields.querySelectorAll('.ms-DetailsRow-cell');
             cells.forEach(cell => {
-                 // Check if it's not a checkbox cell (though in the example, checkCells are siblings to fields)
-                 if(!cell.classList.contains('ms-DetailsRow-cellCheck')) {
-                     rowData.push(cell.innerText.trim());
-                 }
+                // Check if it's not a checkbox cell (though in the example, checkCells are siblings to fields)
+                if (!cell.classList.contains('ms-DetailsRow-cellCheck')) {
+                    const result = removeIcons(cell);
+
+                    rowData.push(result);
+                    // rowData.push(cell.innerText.trim());
+                }
             });
             rowsData.push(rowData);
         });
@@ -85,10 +91,10 @@ const createModal = (tableHtml, headers, rowsData) => {
     // Header container for title and close button
     const modalHeader = document.createElement('div');
     modalHeader.className = 'cloud-admin-modal-header';
-    
+
     const title = document.createElement('h2');
     title.innerText = 'Extracted Table Data';
-    
+
     const closeBtn = document.createElement('button');
     closeBtn.className = 'cloud-admin-close-btn';
     closeBtn.innerHTML = '&times;';
@@ -125,10 +131,10 @@ const createModal = (tableHtml, headers, rowsData) => {
 
 const exportToCsv = (headers, rowsData) => {
     let csvContent = "data:text/csv;charset=utf-8,";
-    
+
     // Add headers
     csvContent += headers.map(encapsulateCsvValue).join(",") + "\r\n";
-    
+
     // Add rows
     rowsData.forEach(row => {
         csvContent += row.map(encapsulateCsvValue).join(",") + "\r\n";
@@ -153,3 +159,16 @@ const encapsulateCsvValue = (val) => {
 
 // Execute extraction when injected
 extractTable();
+
+/**
+ * 
+ * @param {HTMLElement} element 
+ * @returns {string|null}
+ */
+function removeIcons(element) {
+    const clone = element.cloneNode(true);
+    // Remove the icon from the copy
+    const icon = clone.querySelector('i');
+    if (icon) icon.remove();
+    return clone.textContent.trim();
+}
